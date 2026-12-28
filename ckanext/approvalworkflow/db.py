@@ -2,7 +2,7 @@ import datetime
 import json
 from six import text_type
 import sqlalchemy as sa
-from sqlalchemy.orm import class_mapper
+from sqlalchemy.orm import class_mapper, registry
 try:
     from sqlalchemy.engine import Row
 except ImportError:
@@ -111,9 +111,13 @@ class ApprovalWorkflowDataset(DomainObject):
         self.id = make_uuid()
 
 
-meta.mapper(ApprovalWorkflow, approval_workflow_table, properties={})
-meta.mapper(ApprovalWorkflowDataset, approval_workflow_dataset_table, properties={})
-meta.mapper(
+# SQLAlchemy 2.0 (CKAN 2.12) has no mapper() any more. CKAN 2.10 has no
+# meta.registry, so the extension uses its own one with the same metadata.
+mapper_registry = registry(metadata=meta.metadata)
+
+mapper_registry.map_imperatively(ApprovalWorkflow, approval_workflow_table, properties={})
+mapper_registry.map_imperatively(ApprovalWorkflowDataset, approval_workflow_dataset_table, properties={})
+mapper_registry.map_imperatively(
     ApprovalWorkflowOrganization,
     approval_workflow_organization_table,
     properties={'approval_workflow_id': relationship(ApprovalWorkflow)}

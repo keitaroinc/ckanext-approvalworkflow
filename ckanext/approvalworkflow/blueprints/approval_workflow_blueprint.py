@@ -1,7 +1,7 @@
 from flask import Blueprint
 from flask.views import MethodView
 
-import ckantoolkit as tk
+import ckan.plugins.toolkit as tk
 
 import logging
 

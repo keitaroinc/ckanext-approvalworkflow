@@ -48,6 +48,19 @@ To temporary patch the CKAN configuration for the duration of a test you can use
         pass
 """
 
+import sys
 
-def test_plugin():
-    pass
+import pytest
+
+import ckan.plugins as plugins
+
+
+@pytest.mark.usefixtures("with_plugins")
+def test_plugin_is_loaded():
+    assert plugins.plugin_loaded("approvalworkflow")
+
+
+@pytest.mark.usefixtures("with_plugins")
+def test_plugin_does_not_use_ckantoolkit():
+    # CKAN does not install ckantoolkit, only the ckan-dev images do
+    assert "ckantoolkit" not in sys.modules
