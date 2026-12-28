@@ -1,15 +1,11 @@
 {% ckan_extends %}
 
-{% set url = h.url_for(organization.type ~ '.read', id=organization.name) %}
-{% block item %}
-<li class="media-item">
-    {% block item_inner %}
-
-    {{ super() }}
-    {% set org_active = h.get_approval_org_info({}, organization.id) %}
-    {% if org_active and org_active.active == True %}
-        <span class="fa fa-line-chart"></span>
-    {% endif %}
-    {% endblock %}
-</li>
+{# Only the content of the item: the list element and the link around it
+   are different in each theme. #}
+{% block item_inner %}
+  {{ super() }}
+  {% set org_active = h.get_approval_org_info({}, organization.id) %}
+  {% if org_active and org_active.active == True %}
+    <span class="fa fa-line-chart"></span>
+  {% endif %}
 {% endblock %}

@@ -3,18 +3,18 @@
 
 {% block package_description %}
   {% if pkg.private %}
-    <span class="dataset-private badge badge-inverse pull-right">
+    <span class="dataset-private badge bg-secondary float-end">
       <i class="fa fa-lock"></i>
       {{ _('Private') }}
     </span>
   {% endif %}
   {% if pkg.approval_state == 'pending' %}
-    <span style="margin-right: 3px;" class="badge bg-warning pull-right">
+    <span style="margin-right: 3px;" class="badge bg-warning text-dark float-end">
       <i class="fa fa-clock"></i>
       {{ _('Pending Approval') }}
     </span>
     {% elif pkg.approval_state == 'rejected' %} 
-    <span style="margin-right: 3px;" class="badge bg-danger pull-right">
+    <span style="margin-right: 3px;" class="badge bg-danger float-end">
       <i class="fa fa-times"></i>
       {{ _('Rejected') }}
     </span>
