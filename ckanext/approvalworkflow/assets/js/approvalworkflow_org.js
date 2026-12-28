@@ -18,8 +18,6 @@ $("#field-org-approval-workflow-active").change(function() {
 
 $(document).ready(function () {  
   var style = $("#field-org-approval-workflow-active").val();
-  console.log('YEYE');
-  
   if (style == "1") {
     $('#edit-options').hide();
     $('#organizations').hide();
