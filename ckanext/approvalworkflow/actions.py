@@ -15,14 +15,13 @@ log = logging.getLogger(__name__)
 get_action = logic.get_action
 
 
-def workflow(self, context):
-    # session = context.get('session')
-    # approval_workflow = ApprovalWorkflow()
-
-    return
+def workflow(context, data_dict):
+    toolkit.check_access('workflow', context, data_dict)
 
 
 def save_workflow_options(self, context, data_dict):
+    toolkit.check_access('save_workflow_options', context, data_dict)
+
     # session = context.get('session')
     userobj = context.get("auth_user_obj", None)
     # model = context.get("model")
@@ -106,6 +105,9 @@ def save_org_workflow_options(self, context, data_dict):
 
 
 def approval_activity_create(context, data_dict):
+    toolkit.check_access('approval_activity_create', context, data_dict)
+    package_id = toolkit.get_or_bust(data_dict, 'package_id')
+
     session = context.get('session')
     if g.userobj:
         user_id = g.userobj.id
@@ -115,7 +117,7 @@ def approval_activity_create(context, data_dict):
     try:
         activity_workflow_dataset = ApprovalWorkflowDataset()
         activity_workflow_dataset.id = make_uuid()
-        activity_workflow_dataset.package_id = data_dict['package_id']
+        activity_workflow_dataset.package_id = package_id
         activity_workflow_dataset.user_id = user_id
         activity_workflow_dataset.timestamp = (
             datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -133,6 +135,8 @@ def approval_activity_create(context, data_dict):
 
 
 def approval_activity_read(context, package_id):
+    toolkit.check_access(
+        'approval_activity_read', context, {'package_id': package_id})
 
     session = context.get("session")
 

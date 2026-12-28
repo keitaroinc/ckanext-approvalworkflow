@@ -32,6 +32,15 @@ dataset_approval_workflow = Blueprint(
 )
 
 
+def _can_approve(pkg_dict):
+    """Org admins of the dataset's organization and sysadmins."""
+    if not g.userobj:
+        return False
+    if g.userobj.sysadmin:
+        return True
+    return helpers.is_user_org_admin(pkg_dict['owner_org'])
+
+
 class DatasetApproval(MethodView):
     def _prepare(self):
         context = {
@@ -64,7 +73,7 @@ class DatasetApproval(MethodView):
         if not org_admin:
             return base.abort(
                 403,
-                _(u'Unauthorized to approve package %s') % u''
+                _(u'Unauthorized to approve this dataset')
             )
 
         return base.render(
@@ -80,8 +89,15 @@ class DatasetApproval(MethodView):
         context = self._prepare()
         approval_notes = tk.request.form.get('approval-notes')
         submitted_action = tk.request.form.get('action')
+        if submitted_action not in ('approved', 'rejected'):
+            return base.abort(400, _(u'Unknown action'))
         try:
             pkg = get_action(u'package_show')(context, {u'id': id})
+            if not _can_approve(pkg):
+                return base.abort(
+                    403,
+                    _(u'Unauthorized to approve this dataset')
+                )
             if submitted_action == 'approved':
                 get_action('package_patch')(
                     context, {'id': pkg['id'],
@@ -111,7 +127,7 @@ class DatasetApproval(MethodView):
         except NotAuthorized:
             return base.abort(
                 403,
-                _(u'Unauthorized to approve package %s') % u''
+                _(u'Unauthorized to approve this dataset')
             )
 
         h.flash_notice(_(u'Dataset has been {}.'.format(submitted_action)))
