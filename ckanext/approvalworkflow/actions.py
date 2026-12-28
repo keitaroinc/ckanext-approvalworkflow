@@ -19,8 +19,12 @@ def workflow(context, data_dict):
     toolkit.check_access('workflow', context, data_dict)
 
 
-def save_workflow_options(self, context, data_dict):
+def save_workflow_options(context, data_dict):
     toolkit.check_access('save_workflow_options', context, data_dict)
+    aw_active = toolkit.get_or_bust(data_dict, 'approval_workflow_active')
+    if aw_active not in ('1', '2', '3'):
+        raise ValidationError(
+            {'approval_workflow_active': [toolkit._('Must be 1, 2 or 3')]})
 
     # session = context.get('session')
     userobj = context.get("auth_user_obj", None)
@@ -33,8 +37,6 @@ def save_workflow_options(self, context, data_dict):
 
     if not db_model:
         db_model = db.ApprovalWorkflow()
-
-    aw_active = data_dict.get("approval_workflow_active")
 
     if aw_active != '1':
         db_model.active = True
@@ -134,9 +136,9 @@ def approval_activity_create(context, data_dict):
     return
 
 
-def approval_activity_read(context, package_id):
-    toolkit.check_access(
-        'approval_activity_read', context, {'package_id': package_id})
+def approval_activity_read(context, data_dict):
+    toolkit.check_access('approval_activity_read', context, data_dict)
+    package_id = toolkit.get_or_bust(data_dict, 'package_id')
 
     session = context.get("session")
 
@@ -147,4 +149,4 @@ def approval_activity_read(context, package_id):
         .all()
     )
 
-    return approval_stream
+    return [db.table_dictize(record, context) for record in approval_stream]

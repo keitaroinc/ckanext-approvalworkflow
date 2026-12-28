@@ -145,7 +145,7 @@ class TestReadRecords:
         with pytest.raises(tk.NotAuthorized):
             tk.get_action("approval_activity_read")(
                 {"user": users["outsider"]["name"], "session": model.Session},
-                private_dataset["id"])
+                {"package_id": private_dataset["id"]})
 
     def test_stream_page_still_works(self, app, dataset):
         url = f"/dataset/datasetapproval/activity/{dataset['id']}"
@@ -174,7 +174,7 @@ class TestSettings:
                    "auth_user_obj": model.User.get(users["editor"]["id"])}
         with pytest.raises(tk.NotAuthorized):
             actions.save_workflow_options(
-                None, context, {"approval_workflow_active": "2"})
+                context, {"approval_workflow_active": "2"})
 
         assert db.ApprovalWorkflow.get() is None
 
