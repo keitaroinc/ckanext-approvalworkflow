@@ -21,9 +21,7 @@
       </form>
     </li>
     <li>
-      {% set aw_pkg = h.get_approvalworkflow_org_info({}, pkg.id)
-          if pkg.get('owner_org') else {} %}
-      {% set org_admin = h.is_user_org_admin(aw_pkg['organization_id']) or g.userobj.sysadmin %}
+      {% set org_admin = h.is_user_org_admin(pkg.get('owner_org')) or g.userobj.sysadmin %}
       {% if org_admin %}
           <a class="dropdown-item" href="/dataset/datasetapproval/{{ pkg.id }}">
           <i class="fa fa-check"></i>
