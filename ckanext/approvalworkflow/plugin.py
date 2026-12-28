@@ -16,6 +16,7 @@ from ckanext.approvalworkflow.validators import approval_state_value
 log = logging.getLogger(__name__)
 
 
+@toolkit.blanket.config_declarations
 class ApprovalworkflowPlugin(plugins.SingletonPlugin):
     plugins.implements(plugins.IConfigurer)
     plugins.implements(plugins.IBlueprint)
@@ -42,7 +43,6 @@ class ApprovalworkflowPlugin(plugins.SingletonPlugin):
     def update_config(self, config_):
         toolkit.add_template_directory(config_, 'templates')
         toolkit.add_public_directory(config_, 'public')
-        toolkit.add_resource('fanstatic', 'approvalworkflow')
         toolkit.add_resource('assets', 'approvalworkflow')
 
     # IAction

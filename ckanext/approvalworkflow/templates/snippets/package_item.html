@@ -8,12 +8,12 @@
     </span>
   {% endif %}
   {% if package.approval_state == 'pending' %}
-    <span style="margin-right: 3px;" class="badge bg-warning pull-right">
+    <span style="margin-right: 3px;" class="badge bg-warning text-dark float-end">
       <i class="fa fa-clock"></i>
       {{ _('Pending Approval') }}
     </span>
     {% elif package.approval_state == 'rejected' %} 
-    <span style="margin-right: 3px;" class="badge bg-danger pull-right">
+    <span style="margin-right: 3px;" class="badge bg-danger float-end">
       <i class="fa fa-times"></i>
       {{ _('Rejected') }}
     </span>

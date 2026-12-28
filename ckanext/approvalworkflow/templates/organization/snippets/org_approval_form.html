@@ -14,6 +14,7 @@
   {{ form.errors(error_summary) }}
 
   <form method='post' action="" id="approval-config-form" enctype="multipart/form-data">
+    {{ h.csrf_input() }}
     {% block approval_form %}
         {{ form.select('approval_workflow_active', id='field-org-approval-workflow-active', label=_('Activate approval workflow'), options=data['org_activity_workflow_options'], selected=data_dict.org_approval_workflow_active, error=error) }}
         <div id="edit-options">
@@ -22,7 +23,7 @@
 
       {% endblock %}
       <div class="form-actions">
-        <!-- <a href="{% url_for 'admin.reset_config' %}" class="btn btn-danger pull-left" data-module="confirm-action" data-module-content="{{ _('Are you sure you want to reset the config?') }}">{{ _('Reset') }}</a> -->
+        <!-- <a href="{% url_for 'admin.reset_config' %}" class="btn btn-danger float-start" data-module="confirm-action" data-module-content="{{ _('Are you sure you want to reset the config?') }}">{{ _('Reset') }}</a> -->
         <button type="submit" class="btn btn-primary" name="save">{{ _('Update Config') }}</button>
       </div>
   </form>

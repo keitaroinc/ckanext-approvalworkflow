@@ -1,0 +1,10 @@
+version: 1
+groups:
+  - annotation: ckanext-approvalworkflow
+    options:
+      - key: ckanext.approvalworkflow.show_stream
+        type: bool
+        default: true
+        description: |
+          Show the approval stream of a dataset to everyone. If false, only
+          logged in users can see it.

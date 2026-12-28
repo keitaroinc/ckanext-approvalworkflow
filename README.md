@@ -86,6 +86,7 @@ Compatibility with core CKAN versions:
 | 2.9             | Yes           |
 | 2.10            | Yes           |
 | 2.11            | Yes           |
+| 2.12            | Yes           |
 
 For CKAN 2.9 use the 0.0.1 tag
 
@@ -99,7 +100,7 @@ To install ckanext-approvalworkflow:
 
 2. Clone the source and install it on the virtualenv
 
-    `git clone https://github.com//ckanext-approvalworkflow.git`
+    `git clone https://github.com/keitaroinc/ckanext-approvalworkflow.git`
     
     `cd ckanext-approvalworkflow`
     
@@ -117,7 +118,10 @@ To install ckanext-approvalworkflow:
 
 5. `ckanext-approvalworkflow` is designed to work together with `ckanext-scheming`.  
 When the scheming extension is enabled, you must explicitly add the approval
-state field to your dataset schema configuration.
+state field to your dataset schema configuration. Without
+`ckanext-scheming` and this field the approval state is not saved: there are no
+"Pending Approval" and "Rejected" badges, and the two approval options in
+"Order by" have no effect.
 
     ```yaml
     - field_name: approval_state
@@ -134,10 +138,6 @@ state field to your dataset schema configuration.
 
 ## Config settings
 
-If your CKAN instance uses additional dataset types defined through **ckanext-scheming**, beyond the default `dataset` type, ensure that these custom types are explicitly listed in the configuration. For example:
-
-``ckanext.approvalworkflow.dataset_types = report, camel-photos, whitepaper``
-
 To enable the dataset approval stream exclusively for authenticated users and hide it from the public, set the following configuration option to false. The default value is true.
 
 ``ckanext.approvalworkflow.show_stream = false``
@@ -147,7 +147,7 @@ To enable the dataset approval stream exclusively for authenticated users and hi
 To install ckanext-approvalworkflow for development, activate your CKAN virtualenv and
 do:
 
-    git clone https://github.com//ckanext-approvalworkflow.git
+    git clone https://github.com/keitaroinc/ckanext-approvalworkflow.git
     cd ckanext-approvalworkflow
     python setup.py develop
     pip install -r dev-requirements.txt
@@ -199,7 +199,7 @@ If ckanext-approvalworkflow should be available on PyPI you can follow these ste
 
   [CI]: https://github.com/keitaroinc/ckanext-approvalworkflow/workflows/CI/badge.svg
   [1]: https://github.com/keitaroinc/ckanext-approvalworkflow/actions
-  [Python]: https://img.shields.io/badge/python-3.9%20|%203.10%20|%203.11-blue
+  [Python]: https://img.shields.io/badge/python-3.10%20|%203.11%20|%203.14-blue
   [2]: https://www.python.org
-  [CKAN]: https://img.shields.io/badge/ckan-%202.9%20|%202.10%20|%202.11-yellow
+  [CKAN]: https://img.shields.io/badge/ckan-%202.9%20|%202.10%20|%202.11%20|%202.12-yellow
   [3]: https://www.ckan.org

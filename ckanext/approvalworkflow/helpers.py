@@ -102,8 +102,4 @@ def get_org_approval_info(org_id):
 
 
 def show_approval_stream():
-    aw_stream = toolkit.config.get(
-        'ckanext.approvalworkflow.show_stream',
-        True
-    )
-    return toolkit.asbool(aw_stream)
+    return toolkit.config.get('ckanext.approvalworkflow.show_stream')

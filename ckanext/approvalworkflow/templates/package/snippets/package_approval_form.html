@@ -5,11 +5,11 @@
 {% block primary_content_inner %}
 
 {{ org_admin }}
-<form method="post" action="{{ action }}"">
+<form method="post" action="{{ action }}" class="clearfix">
     {{ h.csrf_input() }}
     {{ form.markdown('approval-notes', id='approval-notes', label=_('Approval Notes'), value="", error="") }}
-    <button class="btn btn-danger pull-left" type="submit" name="action" value="rejected">{{ _('Reject') }}</button>
-    <button class="btn btn-success pull-right" type="submit" name="action" value="approved">{{ _('Approve') }}</button>
+    <button class="btn btn-danger float-start" type="submit" name="action" value="rejected">{{ _('Reject') }}</button>
+    <button class="btn btn-success float-end" type="submit" name="action" value="approved">{{ _('Approve') }}</button>
 </form>
 {% endblock %}
 
