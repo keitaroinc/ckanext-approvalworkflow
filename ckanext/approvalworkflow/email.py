@@ -36,23 +36,9 @@ def get_approval_link(pkg_dict=None):
 
 def send_approval_needed(user, group_dict=None, pkg_dict=None):
     body = get_approval_body(user, group_dict, pkg_dict)
-    extra_vars = {
-        'aw_link_datasets': get_approval_link(pkg_dict),
-        'site_title': config.get('ckan.site_title')
-    }
-
-    if group_dict:
-        group_type = (_('organization') if group_dict['is_organization']
-                      else _('group'))
-    if pkg_dict:
-        extra_vars['dataset_link'] = config.get('ckan.site_url') + '/dataset/edit/' + pkg_dict['name']
-    if group_dict:
-        extra_vars['group_type'] = group_type
-        extra_vars['group_title'] = group_dict.get('title')
-
-    subject = render('email/approval_needed.txt', extra_vars)
-
-    # Make sure we only use the first line
-    subject = subject.split('\n')[0]
+    subject = render(
+        'email/approval_needed_subject.txt', {'pkg_dict': pkg_dict})
+    # A subject is one line, also if the title has line breaks
+    subject = ' '.join(subject.split())
 
     mailer.mail_user(user, subject, body)

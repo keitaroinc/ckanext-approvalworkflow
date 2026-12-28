@@ -183,13 +183,15 @@ def _notify_admins(context, pkg_dict):
     """Mail the org admins. Returns a warning if that did not work."""
     import ckanext.approvalworkflow.email as email
 
-    if not pkg_dict.get('owner_org'):
+    owner_org = pkg_dict.get('owner_org')
+    admins = helpers.get_org_admins_raw(owner_org) if owner_org else []
+    if not admins:
         return _('The review request is saved, but this dataset has '
                  'no organization admins to notify.')
 
-    org = get_action('organization_show')(context, {'id': pkg_dict['owner_org']})
+    org = get_action('organization_show')(context, {'id': owner_org})
     warning = None
-    for user in helpers.get_org_admins_raw(org['id']):
+    for user in admins:
         if user.email:
             try:
                 email.send_approval_needed(user, org, pkg_dict)
@@ -232,7 +234,9 @@ def request_dataset_review(id, package_type):
 
     warning = _notify_admins(context, pkg_dict)
 
-    h.flash_notice(_(u'Dataset has {} been sent for review.'.format(pkg_dict['title'])))
+    h.flash_notice(
+        _(u'Dataset {} has been sent for review.').format(
+            pkg_dict['title']))
     if warning:
         h.flash_error(warning)
     return h.redirect_to(u'dataset.read', id=pkg_dict['name'])
