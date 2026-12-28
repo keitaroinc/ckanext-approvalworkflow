@@ -11,12 +11,14 @@
       <span class="caret"></span>
     </a>
     <ul class="dropdown-menu">
-    <li>{% link_for _('Request Review'),
-        named_route='dataset_approval_workflow.request_dataset_review',
-        id=pkg.id,
-        class_='dropdown-item',
-        icon='eye'
-        %}
+    <li>
+      <form method="post" action="{{ h.url_for('dataset_approval_workflow.request_dataset_review', id=pkg.id) }}">
+        {{ h.csrf_input() }}
+        <button type="submit" class="dropdown-item">
+          <i class="fa fa-eye"></i>
+          {{ _('Request Review') }}
+        </button>
+      </form>
     </li>
     <li>
       {% set aw_pkg = h.get_approvalworkflow_org_info({}, pkg.id) %}

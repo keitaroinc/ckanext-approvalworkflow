@@ -187,13 +187,14 @@ def request_dataset_review(id, package_type):
         u'auth_user_obj': g.userobj,
     }
     try:
+        tk.check_access(u'package_update', context, {u'id': id})
         pkg_dict = get_action(u'package_show')(context, {u'id': id})
     except NotFound:
         return base.abort(404, _(u'Dataset not found'))
     except NotAuthorized:
         return base.abort(
             403,
-            _(u'Unauthorized to edit package %s') % u''
+            _(u'Unauthorized to request a review of this dataset')
         )
 
     # Create approval activity
@@ -233,4 +234,5 @@ dataset_approval_workflow.add_url_rule(
 
 dataset_approval_workflow.add_url_rule(
     u'/datasetapproval/request_review/<id>',
-    view_func=request_dataset_review)
+    view_func=request_dataset_review,
+    methods=[u'POST'])
