@@ -2,6 +2,7 @@ from ckan.common import g
 import ckan.plugins.toolkit as toolkit
 import ckanext.approvalworkflow.db as db
 import ckan.logic as logic
+import ckan.model as model
 import datetime
 import logging
 from ckan.common import _ # noqa
@@ -106,9 +107,22 @@ def save_org_workflow_options(self, context, data_dict):
     return
 
 
+def _get_package_id(id_or_name):
+    # CKAN does not call the auth functions, and their check, for sysadmins
+    package = model.Package.get(id_or_name)
+    if not package:
+        raise NotFound(toolkit._('Dataset not found'))
+    return package.id
+
+
 def approval_activity_create(context, data_dict):
     toolkit.check_access('approval_activity_create', context, data_dict)
-    package_id = toolkit.get_or_bust(data_dict, 'package_id')
+    package_id, status = toolkit.get_or_bust(
+        data_dict, ['package_id', 'submitted_action'])
+    if status not in ('pending', 'approved', 'rejected'):
+        raise ValidationError({'submitted_action': [
+            toolkit._('Must be pending, approved or rejected')]})
+    package_id = _get_package_id(package_id)
 
     session = context.get('session')
     if g.userobj:
@@ -124,21 +138,24 @@ def approval_activity_create(context, data_dict):
         activity_workflow_dataset.timestamp = (
             datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             )
-        activity_workflow_dataset.status = data_dict['submitted_action']
-        activity_workflow_dataset.approval_notes = data_dict['approval-notes']
+        activity_workflow_dataset.status = status
+        activity_workflow_dataset.approval_notes = (
+            data_dict.get('approval-notes') or '')
         session.add(activity_workflow_dataset)
         session.commit()
 
     except Exception as e:
         log.error(f"Error saving approval workflow dataset: {e}")
         session.rollback()
+        raise
 
     return
 
 
 def approval_activity_read(context, data_dict):
     toolkit.check_access('approval_activity_read', context, data_dict)
-    package_id = toolkit.get_or_bust(data_dict, 'package_id')
+    package_id = _get_package_id(
+        toolkit.get_or_bust(data_dict, 'package_id'))
 
     session = context.get("session")
 
