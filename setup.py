@@ -16,14 +16,14 @@ setup(
     # Versions should comply with PEP440.  For a discussion on single-sourcing
     # the version across setup.py and the project code, see
     # http://packaging.python.org/en/latest/tutorial.html#version
-    version='2.0.0',
+    version='2.1.0',
 
     description='''A CKAN extension for providing review and approval of datasets before being published''',
     long_description=long_description,
     long_description_content_type="text/markdown",
 
     # The project's main homepage.
-    url='https://github.com//ckanext-approvalworkflow',
+    url='https://github.com/keitaroinc/ckanext-approvalworkflow',
 
     # Author details
     author='''Keitaro''',
@@ -46,6 +46,8 @@ setup(
         # Specify the Python versions you support here. In particular, ensure
         # that you indicate whether you support Python 2, Python 3 or both.
         'Programming Language :: Python :: 3.10',
+        'Programming Language :: Python :: 3.11',
+        'Programming Language :: Python :: 3.14',
     ],
 
 
