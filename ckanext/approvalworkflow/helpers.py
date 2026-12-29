@@ -66,13 +66,16 @@ def is_user_org_admin(org_id):
 
 
 def get_org_admins_raw(org_id):
-    """Return User objects for organization admins of the given org_id"""
+    """Return User objects for the current admins of the given org_id"""
     admins = (
         Session.query(User)
         .join(Member, Member.table_id == User.id)
         .filter(
             Member.group_id == org_id,
-            Member.capacity == 'admin'
+            Member.capacity == 'admin',
+            # Removed members and deleted users stay in the database
+            Member.state == 'active',
+            User.state != 'deleted'
         )
         .all()
     )

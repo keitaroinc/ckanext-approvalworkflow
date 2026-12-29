@@ -9,6 +9,7 @@ import ckan.plugins.toolkit as tk
 import ckan.logic as logic
 import ckan.model as model
 from ckan.common import _, g
+from ckan.lib.mailer import MailerException
 from ckan.views.dataset import _get_package_type
 
 
@@ -30,6 +31,15 @@ dataset_approval_workflow = Blueprint(
     url_prefix=u'/dataset',
     url_defaults={u'package_type': u'dataset'}
 )
+
+
+def _can_approve(pkg_dict):
+    """Org admins of the dataset's organization and sysadmins."""
+    if not g.userobj:
+        return False
+    if g.userobj.sysadmin:
+        return True
+    return helpers.is_user_org_admin(pkg_dict.get('owner_org'))
 
 
 class DatasetApproval(MethodView):
@@ -59,12 +69,10 @@ class DatasetApproval(MethodView):
             )
 
         dataset_type = pkg_dict[u'type'] or package_type
-        org_admin = helpers.is_user_org_admin(
-            pkg_dict[u'organization'][u'id']) or g.userobj.sysadmin
-        if not org_admin:
+        if not _can_approve(pkg_dict):
             return base.abort(
                 403,
-                _(u'Unauthorized to approve package %s') % u''
+                _(u'Unauthorized to approve this dataset')
             )
 
         return base.render(
@@ -80,8 +88,15 @@ class DatasetApproval(MethodView):
         context = self._prepare()
         approval_notes = tk.request.form.get('approval-notes')
         submitted_action = tk.request.form.get('action')
+        if submitted_action not in ('approved', 'rejected'):
+            return base.abort(400, _(u'Unknown action'))
         try:
             pkg = get_action(u'package_show')(context, {u'id': id})
+            if not _can_approve(pkg):
+                return base.abort(
+                    403,
+                    _(u'Unauthorized to approve this dataset')
+                )
             if submitted_action == 'approved':
                 get_action('package_patch')(
                     context, {'id': pkg['id'],
@@ -111,7 +126,7 @@ class DatasetApproval(MethodView):
         except NotAuthorized:
             return base.abort(
                 403,
-                _(u'Unauthorized to approve package %s') % u''
+                _(u'Unauthorized to approve this dataset')
             )
 
         h.flash_notice(_(u'Dataset has been {}.'.format(submitted_action)))
@@ -144,7 +159,8 @@ class ApprovalStream(MethodView):
             )
 
         if helpers.show_approval_stream() or g.userobj:
-            approval_stream = get_action(u'approval_activity_read')(context, pkg_dict['id'])
+            approval_stream = get_action(u'approval_activity_read')(
+                context, {'package_id': pkg_dict['id']})
         else:
             return base.abort(
                 403,
@@ -163,6 +179,30 @@ class ApprovalStream(MethodView):
         pass
 
 
+def _notify_admins(context, pkg_dict):
+    """Mail the org admins. Returns a warning if that did not work."""
+    import ckanext.approvalworkflow.email as email
+
+    owner_org = pkg_dict.get('owner_org')
+    admins = helpers.get_org_admins_raw(owner_org) if owner_org else []
+    if not admins:
+        return _('The review request is saved, but this dataset has '
+                 'no organization admins to notify.')
+
+    org = get_action('organization_show')(context, {'id': owner_org})
+    warning = None
+    for user in admins:
+        if user.email:
+            try:
+                email.send_approval_needed(user, org, pkg_dict)
+            except (MailerException, OSError) as e:
+                # OSError: the connection was lost while sending
+                log.error('Could not notify %s: %s', user.name, e)
+                warning = _('The review request is saved, but not every '
+                            'admin could be notified by email.')
+    return warning
+
+
 def request_dataset_review(id, package_type):
     context = {
         u'model': model,
@@ -171,13 +211,14 @@ def request_dataset_review(id, package_type):
         u'auth_user_obj': g.userobj,
     }
     try:
+        tk.check_access(u'package_update', context, {u'id': id})
         pkg_dict = get_action(u'package_show')(context, {u'id': id})
     except NotFound:
         return base.abort(404, _(u'Dataset not found'))
     except NotAuthorized:
         return base.abort(
             403,
-            _(u'Unauthorized to edit package %s') % u''
+            _(u'Unauthorized to request a review of this dataset')
         )
 
     # Create approval activity
@@ -191,17 +232,13 @@ def request_dataset_review(id, package_type):
         context, {'id': pkg_dict['id'], 'approval_state': 'pending'}
     )
 
-    # Notify org admins
-    import ckanext.approvalworkflow.email as email
+    warning = _notify_admins(context, pkg_dict)
 
-    org = get_action('organization_show')(context, {'id': pkg_dict['owner_org']})
-    admins = helpers.get_org_admins_raw(org['id'])
-
-    for user in admins:
-        if user.email:
-            email.send_approval_needed(user, org, pkg_dict)
-
-    h.flash_notice(_(u'Dataset has {} been sent for review.'.format(pkg_dict['title'])))
+    h.flash_notice(
+        _(u'Dataset {} has been sent for review.').format(
+            pkg_dict['title']))
+    if warning:
+        h.flash_error(warning)
     return h.redirect_to(u'dataset.read', id=pkg_dict['name'])
 
 
@@ -217,4 +254,5 @@ dataset_approval_workflow.add_url_rule(
 
 dataset_approval_workflow.add_url_rule(
     u'/datasetapproval/request_review/<id>',
-    view_func=request_dataset_review)
+    view_func=request_dataset_review,
+    methods=[u'POST'])

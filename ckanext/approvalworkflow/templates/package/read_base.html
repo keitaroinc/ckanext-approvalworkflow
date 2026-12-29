@@ -2,7 +2,7 @@
 
 {% block content_action %}
   {% set aw_global = h.get_approvalworkflow_info({}) %}
-  {% set aw_active = h.get_org_approval_info(pkg.organization.id) 
+  {% set aw_active = h.get_org_approval_info(pkg.get('owner_org')) 
     or aw_global.approval_workflow_active == '2'%}
   {% if h.check_access('package_update', {'id':pkg.id }) and aw_active %}
   <div class="dropdown btn-group">
@@ -11,16 +11,17 @@
       <span class="caret"></span>
     </a>
     <ul class="dropdown-menu">
-    <li>{% link_for _('Request Review'),
-        named_route='dataset_approval_workflow.request_dataset_review',
-        id=pkg.id,
-        class_='dropdown-item',
-        icon='eye'
-        %}
+    <li>
+      <form method="post" action="{{ h.url_for('dataset_approval_workflow.request_dataset_review', id=pkg.id) }}">
+        {{ h.csrf_input() }}
+        <button type="submit" class="dropdown-item">
+          <i class="fa fa-eye"></i>
+          {{ _('Request Review') }}
+        </button>
+      </form>
     </li>
     <li>
-      {% set aw_pkg = h.get_approvalworkflow_org_info({}, pkg.id) %}
-      {% set org_admin = h.is_user_org_admin(aw_pkg['organization_id']) or g.userobj.sysadmin %}
+      {% set org_admin = h.is_user_org_admin(pkg.get('owner_org')) or g.userobj.sysadmin %}
       {% if org_admin %}
           <a class="dropdown-item" href="/dataset/datasetapproval/{{ pkg.id }}">
           <i class="fa fa-check"></i>

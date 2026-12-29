@@ -60,6 +60,9 @@ class ApprovalworkflowPlugin(plugins.SingletonPlugin):
     def get_auth_functions(self):
         return {
             "workflow": auth.workflow,
+            'save_workflow_options': auth.save_workflow_options,
+            'approval_activity_create': auth.approval_activity_create,
+            'approval_activity_read': auth.approval_activity_read,
         }
 
     def get_helpers(self):

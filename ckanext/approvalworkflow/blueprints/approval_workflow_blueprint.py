@@ -94,12 +94,12 @@ class ApprovalConfigView(MethodView):
                         logic.parse_params(req,
                                            ignore_keys=CACHE_PARAMETERS))))
 
-            del data_dict['save']
-            data = actions.save_workflow_options(self, context, data_dict)
+            data_dict.pop('save', None)
+            actions.save_workflow_options(context, data_dict)
 
         except logic.ValidationError as e:
             items = _get_config_options()
-            data = request.form
+            data = dict(items, **request.form)
             errors = e.error_dict
             error_summary = e.error_summary
             vars = dict(data=data,

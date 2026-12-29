@@ -32,7 +32,7 @@
                 </td>
 
                 <td>{{ item.approval_notes }}</td>
-                <td>{{ item.timestamp }}</td>
+                <td>{{ item.timestamp | replace('T', ' ') }}</td>
             </tr>
             {% endfor %}
         </tbody>
