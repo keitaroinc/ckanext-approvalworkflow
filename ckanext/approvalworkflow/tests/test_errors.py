@@ -9,6 +9,10 @@ from ckanext.approvalworkflow.plugin import ApprovalworkflowPlugin
 NOT_NOTIFIED = "not every admin could be notified by email"
 NO_ADMINS = "no organization admins to notify"
 
+# CKAN 2.12 sets this to test.ckan.net for tests. The CKAN images use another
+# site URL, so the test browser would lose the session with the messages.
+keep_session = pytest.mark.ckan_config("SESSION_COOKIE_DOMAIN", None)
+
 
 @pytest.fixture
 def approval_db(with_plugins, clean_db, clean_index):
@@ -111,6 +115,7 @@ class TestWithoutOrganization:
         assert response.status_code == 403
         assert records() == []
 
+    @keep_session
     def test_request_review(self, app, user, unowned):
         response = request_review(app, user, unowned)
 
@@ -130,6 +135,7 @@ class TestApprovePage:
         assert response.status_code == 403
 
 
+@keep_session
 class TestMail:
 
     @pytest.mark.ckan_config("smtp.server", "localhost:1")

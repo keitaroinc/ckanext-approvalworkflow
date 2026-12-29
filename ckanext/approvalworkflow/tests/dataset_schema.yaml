@@ -1,0 +1,24 @@
+scheming_version: 2
+dataset_type: dataset
+about: The smallest schema that saves the approval state, as in the README
+
+dataset_fields:
+- field_name: title
+  label: Title
+  preset: title
+- field_name: name
+  label: URL
+  preset: dataset_slug
+- field_name: owner_org
+  label: Organization
+  preset: dataset_organization
+- field_name: approval_state
+  label: Approval Status
+  form_snippet: null
+  display_snippet: null
+  validators: approval_state_value ignore_missing
+
+resource_fields:
+- field_name: url
+  label: URL
+  preset: resource_url_upload

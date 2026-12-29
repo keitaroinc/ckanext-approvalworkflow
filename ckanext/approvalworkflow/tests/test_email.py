@@ -8,6 +8,10 @@ from ckan.tests import factories, helpers
 
 NO_ADMINS = "no organization admins to notify"
 
+# CKAN 2.12 sets this to test.ckan.net for tests. The CKAN images use another
+# site URL, so the test browser would lose the session with the messages.
+keep_session = pytest.mark.ckan_config("SESSION_COOKIE_DOMAIN", None)
+
 
 @pytest.fixture
 def approval_db(with_plugins, clean_db, clean_index):
@@ -93,6 +97,7 @@ def test_title_with_a_line_break(app, mail_server, admin, editor, org):
     assert mail["Bcc"] is None
 
 
+@keep_session
 def test_message_after_the_request(app, mail_server, editor, dataset):
     page = request_review(app, editor, dataset)
 
@@ -142,6 +147,7 @@ def test_deleted_user_is_not_an_admin(second_admin, org):
         user.id for user in get_org_admins_raw(org["id"])]
 
 
+@keep_session
 def test_warning_when_all_admins_are_removed(
         app, mail_server, admin, second_admin, editor, org, dataset):
     for user in (admin, second_admin):

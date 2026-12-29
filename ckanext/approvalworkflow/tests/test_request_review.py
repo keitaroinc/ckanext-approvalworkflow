@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 
 import ckan.model as model
 import ckan.plugins.toolkit as tk
-from ckan.tests import factories
+from ckan.tests import factories, helpers
 
 PASSWORD = "correct-password-123"
 
@@ -77,6 +77,20 @@ def modified(dataset):
     return model.Package.get(dataset["id"]).metadata_modified
 
 
+def records():
+    from ckanext.approvalworkflow.db import ApprovalWorkflowDataset
+
+    return [(record.package_id, record.user_id, record.status) for record
+            in model.Session.query(ApprovalWorkflowDataset)]
+
+
+def saved(dataset):
+    """The approval state and the private flag, from the database."""
+    package = helpers.call_action(
+        "package_show", {"use_cache": False}, id=dataset["id"])
+    return package.get("approval_state"), package["private"]
+
+
 class TestRights:
 
     @pytest.mark.parametrize("role", [
@@ -104,16 +118,24 @@ class TestRights:
         assert (statuses(), mails) == ([], [])
         assert modified(dataset) == before
 
-    @pytest.mark.parametrize("role", ["editor", "admin", "sysadmin"])
-    def test_allowed_with_edit_rights(self, app, users, dataset, mails, role):
-        before = modified(dataset)
+    # CKAN saves the approval state only if the dataset schema has the field.
+    # Any edit by an editor also makes a public dataset private.
+    @pytest.mark.ckan_config("ckan.plugins", "approvalworkflow scheming_datasets")
+    @pytest.mark.ckan_config(
+        "scheming.dataset_schemas",
+        "ckanext.approvalworkflow.tests:dataset_schema.yaml")
+    @pytest.mark.parametrize("role,private", [
+        ("editor", True), ("admin", False), ("sysadmin", False)])
+    def test_allowed_with_edit_rights(
+            self, app, users, dataset, mails, role, private):
+        assert saved(dataset) == (None, False)
 
         response = app.post(review_url(dataset), headers=auth(users[role]))
 
         assert response.status_code == 200
-        assert statuses() == ["pending"]
+        assert saved(dataset) == ("pending", private)
+        assert records() == [(dataset["id"], users[role]["id"], "pending")]
         assert users["admin"]["name"] in mails
-        assert modified(dataset) > before
 
     def test_unknown_dataset(self, app, users, mails):
         response = app.post(
